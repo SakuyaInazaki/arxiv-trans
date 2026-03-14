@@ -12,7 +12,6 @@
 6. 将译文回写到原始 TeX 工程
 7. 重新编译生成中文 PDF
 
-当前版本更适合作为 `alpha / experimental` 开源项目使用。
 
 ## 当前能力
 
@@ -112,7 +111,7 @@ python3 -m arxiv_trans check-layout ./workspace/2506.17188-cn
 - 模型：`deepseek-chat`
 - 术语表：[AI Glossary in Mandarin](https://github.com/eugenesiow/ai-glossary-mandarin)
 
-但开源使用时并不要求必须使用 DeepSeek。当前支持三种方式：
+但使用时并不要求必须使用 DeepSeek。当前支持三种方式：
 
 - `--provider deepseek`
   使用 DeepSeek 预设
@@ -288,10 +287,3 @@ python3 -m unittest discover -s tests
 - 继续提升复杂宏、复杂表格、TikZ 文本的处理能力
 - 为更多不同模板的 arXiv 论文做回归测试
 - 继续降低长行溢出、版面警告和局部排版异常
-
-### 工程化
-
-- 增加 `LICENSE`
-- 补充更完整的 CLI 示例和配置说明
-- 支持更明确的模型提供商配置说明
-- 整理更适合公开仓库的发布说明
