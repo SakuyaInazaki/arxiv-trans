@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>arxiv-trans PDF Viewer</title>
+    <style>
+      :root {
+        --bg: #f3efe5;
+        --panel: #fffdf8;
+        --line: #d7cdb9;
+        --text: #1f1b16;
+        --muted: #74675a;
+        --accent: #0b6e4f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(11, 110, 79, 0.08), transparent 28%),
+          linear-gradient(180deg, #f7f4ec 0%, var(--bg) 100%);
+      }
+
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 12px;
+        padding: 16px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 253, 248, 0.95);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .field input {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 14px;
+        background: var(--panel);
+      }
+
+      .actions {
+        display: flex;
+        align-items: end;
+      }
+
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        background: var(--accent);
+        color: white;
+        cursor: pointer;
+      }
+
+      .hint {
+        padding: 0 16px 16px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .panes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding: 12px;
+        min-height: 0;
+      }
+
+      .pane {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-height: calc(100vh - 96px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--panel);
+        box-shadow: 0 18px 48px rgba(31, 27, 22, 0.08);
+      }
+
+      .pane header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(243, 239, 229, 0.9);
+      }
+
+      .pane header strong {
+        font-size: 14px;
+      }
+
+      .pane header span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: white;
+      }
+
+      @media (max-width: 900px) {
+        .toolbar {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          align-items: stretch;
+        }
+
+        .panes {
+          grid-template-columns: 1fr;
+        }
+
+        .pane {
+          min-height: 70vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <form class="toolbar" id="controls">
+        <div class="field">
+          <label for="left">英文 PDF</label>
+          <input id="left" name="left" type="text" />
+        </div>
+        <div class="field">
+          <label for="right">中文 PDF</label>
+          <input id="right" name="right" type="text" />
+        </div>
+        <div class="actions">
+          <button type="submit">打开</button>
+        </div>
+      </form>
+
+      <div class="hint">
+        左边直接填 arXiv 原版 PDF 链接，右边填本地翻译 PDF 路径或任意可访问的 PDF 链接。
+      </div>
+
+      <div class="panes">
+        <section class="pane">
+          <header>
+            <strong>English PDF</strong>
+            <span id="leftStatus"></span>
+          </header>
+          <iframe id="leftFrame" title="English PDF"></iframe>
+        </section>
+        <section class="pane">
+          <header>
+            <strong>中文 PDF</strong>
+            <span id="rightStatus"></span>
+          </header>
+          <iframe id="rightFrame" title="Chinese PDF"></iframe>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const defaults = {
+        left: "https://arxiv.org/pdf/2506.17188",
+        right: "../workspace/2506.17188-full-rewritten/main.pdf",
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const leftInput = document.getElementById("left");
+      const rightInput = document.getElementById("right");
+      const leftFrame = document.getElementById("leftFrame");
+      const rightFrame = document.getElementById("rightFrame");
+      const leftStatus = document.getElementById("leftStatus");
+      const rightStatus = document.getElementById("rightStatus");
+
+      function setFrame(frame, status, value) {
+        frame.src = value;
+        status.textContent = value;
+      }
+
+      function apply(left, right) {
+        setFrame(leftFrame, leftStatus, left);
+        setFrame(rightFrame, rightStatus, right);
+        const next = new URL(window.location.href);
+        next.searchParams.set("left", left);
+        next.searchParams.set("right", right);
+        window.history.replaceState({}, "", next);
+      }
+
+      const initialLeft = params.get("left") || defaults.left;
+      const initialRight = params.get("right") || defaults.right;
+      leftInput.value = initialLeft;
+      rightInput.value = initialRight;
+      apply(initialLeft, initialRight);
+
+      document.getElementById("controls").addEventListener("submit", (event) => {
+        event.preventDefault();
+        apply(leftInput.value.trim(), rightInput.value.trim());
+      });
+    </script>
+  </body>
+</html>

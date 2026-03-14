@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arxiv-trans"
+version = "0.1.0"
+description = "CLI tools for fetching and inspecting arXiv LaTeX sources for translation."
+requires-python = ">=3.9"
+authors = [{ name = "Codex" }]
+
+[project.scripts]
+arxiv-trans = "arxiv_trans.cli:main"
+
+[tool.setuptools]
+packages = ["arxiv_trans"]
