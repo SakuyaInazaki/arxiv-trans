@@ -261,12 +261,6 @@ python3 -m unittest discover -s tests
 - 某些复杂自定义宏、复杂表格、TikZ 内文本仍可能需要继续增强
 - 少数论文仍可能出现长行溢出等版面问题
 
-如果你要把它开源到 GitHub，建议把版本描述成：
-
-- `v0.1.0`
-- `alpha`
-- `experimental`
-
 ## Demo 范围
 
 当前仓库包含一个可用的最小 Demo：
@@ -301,28 +295,3 @@ python3 -m unittest discover -s tests
 - 补充更完整的 CLI 示例和配置说明
 - 支持更明确的模型提供商配置说明
 - 整理更适合公开仓库的发布说明
-
-## 仓库建议提交内容
-
-建议提交这些文件：
-
-- `arxiv_trans/`
-- `tests/`
-- `viewer/`
-- `README.md`
-- `pyproject.toml`
-- `.gitignore`
-
-不要提交这些内容：
-
-- `workspace/`
-- 本地生成的 PDF、JSON、日志
-- `.env`
-- 任何 API key
-
-## 开源前建议补充
-
-如果准备公开到 GitHub，建议在推送前再补两项：
-
-1. `LICENSE`
-2. `pyproject.toml` 中的作者信息
